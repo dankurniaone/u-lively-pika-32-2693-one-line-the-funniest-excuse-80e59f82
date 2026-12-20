@@ -1,33 +1,36 @@
+"""Write the sick-day excuse entry for the make.fun one-liner bounty."""
+
 import os
 
-LINE = (
-    "Can't come in: at 7:04 my 4-year-old changed the door code to "
-    "her own birthday, forgot it, and is charging me $1 per guess "
-    "through the mail slot."
+EXCUSE = (
+    "Calling in sick: I coughed into a voice note in the team chat "
+    "and my boss approved my sick day before I could finish typing 'sorry.'"
 )
 
 
-def write_to(path):
-    directory = os.path.dirname(path)
-    if directory:
-        os.makedirs(directory, exist_ok=True)
+def write_entry(directory):
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, "entry.txt")
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
+        handle.write(EXCUSE)
 
 
 def main():
     targets = []
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if output_dir:
-        targets.append(os.path.join(output_dir, "entry.txt"))
-    targets.append("/output/entry.txt")
-    targets.append(os.path.join(".", "output", "entry.txt"))
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        targets.append(env_dir)
+    targets.extend(["/output", os.path.join(os.getcwd(), "output")])
 
+    written = 0
     for target in targets:
         try:
-            write_to(target)
-        except Exception:
-            pass
+            write_entry(target)
+            written += 1
+        except OSError:
+            continue
+    if written == 0:
+        raise SystemExit("could not write entry.txt anywhere")
 
 
 if __name__ == "__main__":
